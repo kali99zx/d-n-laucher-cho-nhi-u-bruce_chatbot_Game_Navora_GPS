@@ -1,115 +1,155 @@
-[README_BRUCE_MOD_NAOYA_AI (2).md](https://github.com/user-attachments/files/35685803/README_BRUCE_MOD_NAOYA_AI.2.md)
+[README_BRUCE_MOD_.md](https://github.com/user-attachments/files/35686541/README_BRUCE_MOD_NAOYA_AI_BAN_GIAO.md)
 <div align="center">
 
-<img src="assets/bruce-mod-naoya-banner.svg" alt="BRUCE MOD - NAOYA AI" width="100%">
+<<img width="1672" height="941" alt="Bruce Mod – Naoya AI Neon Cyberpunk" src="https://github.com/user-attachments/assets/7b33f376-1c29-4f39-ab87-59bad5003100" />
 
-[![Firmware](https://img.shields.io/badge/Firmware-Bruce%201.7.0-1769aa?style=for-the-badge)](#thong-tin-du-an)
+
+[![Firmware shown](https://img.shields.io/badge/Firmware%20shown-Bruce%201.7.0-1677ff?style=for-the-badge)](#thong-tin-du-an)
 [![Platform](https://img.shields.io/badge/Platform-ESP32--S3-24292e?style=for-the-badge&logo=espressif)](#phan-cung-va-pinout)
-[![Display](https://img.shields.io/badge/Display-ST7789-0a8f84?style=for-the-badge)](#man-hinh-st7789)
-[![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)](#trang-thai-du-an)
+[![Display](https://img.shields.io/badge/Display-ST7789-0b8f87?style=for-the-badge)](#phan-cung-va-pinout)
+[![Wireless](https://img.shields.io/badge/Wireless-BLE-7c3aed?style=for-the-badge&logo=bluetooth)](#menu-bo-cong-cu-ble)
+[![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)](#kiem-thu-va-trang-thai)
 
-**Giao diện tùy biến NAOYA AI và tài liệu phần cứng cho thiết bị ESP32**
+# BRUCE MOD 
+
+### Firmware tùy biến, giao diện riêng và tài liệu phần cứng ESP32
+
+**Custom UI · BLE diagnostics · Hardware handover · ESP32-S3 pinout**
 
 </div>
 
 ---
 
-## ⚡ Tổng quan nhanh
+## Tổng quan nhanh
 
 | Hạng mục | Thông tin |
 |---|---|
-| Tên dự án | **BRUCE MOD · NAOYA AI** |
-| Firmware hiển thị trên ảnh | **Bruce 1.7.0** |
-| Nền tảng | ESP32; pinout theo cấu hình ESP32-S3 do dự án cung cấp |
-| Màn hình | ST7789 |
-| Giao tiếp ngoại vi | HSPI dùng chung, I2S, USB, UART |
-| Module được bố trí chân | MicroSD, CC1101, NRF24 |
-| Giao diện quan sát được | Màn hình khởi động NAOYA AI và menu “BỘ CÔNG CỤ BLE” |
-| Trạng thái | Bản tùy biến / prototype; cần kiểm thử từng chức năng |
+| Tên dự án | **BRUCE MOD I** |
+| Tên hiển thị | **NAOYA AI** |
+| Firmware hiển thị trong ảnh | **BRUCE 1.7.0** |
+| Nền tảng theo cấu hình chân | **ESP32-S3**; model PCB chưa xác nhận |
+| Màn hình theo pinout | **ST7789** |
+| Không dây | Menu có trang **BỘ CÔNG CỤ BLE** |
+| Ngoại vi theo pinout | MicroSD, CC1101, NRF24, loa/micro I2S, ADC pin, LED, USB, UART |
+| Trạng thái | **Prototype** – một số chức năng chưa có log kiểm thử |
 
-> **Lưu ý về xác minh:** Ảnh thiết bị cho thấy dòng Bruce 1.7.0, màn hình khởi động mang nhãn Naoya AI và trang menu “BỘ CÔNG CỤ BLE”. Bảng GPIO bên dưới được chép theo pinout người phát triển cung cấp. Model PCB chính xác, cấu hình build và trạng thái vận hành của từng ngoại vi cần được xác minh trên thiết bị thực tế.
+> [!IMPORTANT]
+> Tài liệu này được viết theo cấu trúc bàn giao kỹ thuật: cấu trúc gói, chuẩn bị phần cứng, quy trình cài đặt, thao tác, bảo toàn dữ liệu, build và kiểm thử. Các thông số cụ thể chỉ được ghi khi có căn cứ từ ảnh hoặc pinout do người phát triển cung cấp. **Không áp dụng địa chỉ Flash, partition, lệnh nạp, phím tắt hay quy trình của board TanDev/Retro-Go cho cấu hình BRUCE MOD này.**
 
-## 📸 Hình ảnh thực tế
+## Điều hướng
+
+- [1. Giới thiệu dự án](#1-gioi-thieu-du-an)
+- [2. Hình ảnh thiết bị](#2-hinh-anh-thiet-bi)
+- [3. Cấu trúc gói bàn giao](#3-cau-truc-goi-ban-giao)
+- [4. Phần cứng và pinout](#4-phan-cung-va-pinout)
+- [5. Chuẩn bị trước khi cài đặt](#5-chuan-bi-truoc-khi-cai-dat)
+- [6. Quy trình cài đặt và nạp firmware](#6-quy-trinh-cai-dat-va-nap-firmware)
+- [7. Điều hướng và thao tác nút](#7-dieu-huong-va-thao-tac-nut)
+- [8. Bảo toàn dữ liệu và khôi phục](#8-bao-toan-du-lieu-va-khoi-phuc)
+- [9. Build từ mã nguồn](#9-build-tu-ma-nguon)
+- [10. Kiểm thử và xử lý lỗi](#10-kiem-thu-va-xu-ly-loi)
+- [11. An toàn phần cứng và quyền riêng tư](#11-an-toan-phan-cung-va-quyen-rieng-tu)
+- [12. Giấy phép và ghi công](#12-giay-phep-va-ghi-cong)
+- [13. Lộ trình phát triển](#13-lo-trinh-phat-trien)
+
+### Tài liệu đi kèm
+
+- [Pinout phần cứng](docs/HARDWARE_PINOUT.md)
+- [Hướng dẫn cài đặt](docs/INSTALL.md)
+- [Build từ mã nguồn](docs/BUILD.md)
+- [Checklist kiểm thử](docs/TESTING.md)
+- [Thông tin firmware](firmware/README.md)
+
+---
+
+## 1. Giới thiệu dự án
+
+**BRUCE MOD – NAOYA AI** là dự án tùy biến giao diện và tổ chức lại trải nghiệm firmware Bruce trên thiết bị ESP32 có màn hình. Dự án sử dụng nhận diện riêng **NAOYA AI**, đồng thời tài liệu hóa cấu hình phần cứng để thuận tiện cho lắp ráp, bảo trì và kiểm tra.
+
+Mục tiêu:
+
+1. Tạo giao diện riêng, dễ quan sát trên màn hình nhỏ.
+2. Ghi lại chính xác chân nút bấm, màn hình, bus SPI, âm thanh và các tín hiệu hệ thống.
+3. Chuẩn hóa quy trình bàn giao, cài đặt, kiểm thử và khôi phục.
+4. Thực hành lập trình nhúng và chẩn đoán BLE trong phạm vi thiết bị được phép kiểm tra.
+
+## 2. Hình ảnh thiết bị
 
 ### Màn hình khởi động NAOYA AI
 
-<p align="center">
-  <img src="assets/naoya-ai-boot-screen.jpg" alt="Màn hình khởi động NAOYA AI trên thiết bị" width="76%">
-</p>
+<div align="center">
+  <img src="assets/naoya-ai-boot-screen.jpg" alt="Màn hình khởi động Bruce với nhãn NAOYA AI" width="620">
+  <br>
+  <sub>Ảnh thiết bị thực tế do người phát triển cung cấp.</sub>
+</div>
 
 ### Menu bộ công cụ BLE
 
-<p align="center">
-  <img src="assets/ble-tools-menu.jpg" alt="Menu bộ công cụ BLE trên thiết bị" width="76%">
-</p>
+<div align="center">
+  <img src="assets/ble-tools-menu.jpg" alt="Menu Bộ công cụ BLE trên thiết bị" width="620">
+  <br>
+  <sub>Ảnh chụp trang menu. Một số dòng chữ nhỏ chưa đủ rõ để xác nhận.</sub>
+</div>
 
-## 🧭 Mục lục
+## 3. Cấu trúc gói bàn giao
 
-- [Tổng quan nhanh](#-tong-quan-nhanh)
-- [Hình ảnh thực tế](#-hinh-anh-thuc-te)
-- [Mục tiêu dự án](#muc-tieu-du-an)
-- [Phần cứng và pinout](#phan-cung-va-pinout)
-  - [Nút bấm](#1-nut-bam)
-  - [Màn hình ST7789](#2-man-hinh-st7789)
-  - [MicroSD và bus SPI dùng chung](#3-microsd-va-bus-spi-dung-chung-hspi)
-  - [Âm thanh I2S](#4-am-thanh-i2s)
-  - [Pin, sạc, LED, USB và UART](#5-pin-sac-led-usb-va-uart)
-- [Sơ đồ khối kết nối](#so-do-khoi-ket-noi)
-- [Lưu ý phần cứng](#luu-y-phan-cung)
-- [Build và nạp firmware](#build-va-nap-firmware)
-- [Kiểm thử](#kiem-thu)
-- [An toàn và sử dụng có trách nhiệm](#an-toan-va-su-dung-co-trach-nhiem)
-- [Giấy phép và ghi công](#giay-phep-va-ghi-cong)
-- [Lộ trình](#lo-trinh)
+```text
+BRUCE_MOD_NAOYA_AI/
+├── README.md
+├── assets/
+│   ├── bruce-mod-naoya-banner.svg
+│   ├── naoya-ai-boot-screen.jpg
+│   └── ble-tools-menu.jpg
+├── docs/
+│   ├── HARDWARE_PINOUT.md
+│   ├── INSTALL.md
+│   ├── BUILD.md
+│   └── TESTING.md
+├── firmware/
+│   └── README.md
+└── source/
+    └── README.md
+```
 
-## Mục tiêu dự án
+> **Lưu ý bàn giao:** Gói tài liệu hiện có README, hình ảnh và bảng pinout. Chưa có binary firmware được xác nhận, mã nguồn BRUCE MOD đầy đủ, sơ đồ partition hoặc checksum phát hành. Không xem cấu trúc thư mục là bằng chứng rằng các file firmware đã được đóng gói.
 
-**BRUCE MOD – NAOYA AI** là bản tùy biến giao diện và cấu hình phần cứng dành cho thiết bị ESP32. Dự án tập trung vào nhận diện riêng NAOYA AI, bố cục menu trên màn hình nhỏ và tài liệu hóa các ngoại vi được nối với bo mạch.
+## 4. Phần cứng và pinout
 
-Các mục tiêu chính:
+Thông tin chân dưới đây được chép theo cấu hình người phát triển cung cấp. Model PCB, điện áp từng module và kết quả đo thông mạch chưa được xác nhận độc lập. Đọc bảng đầy đủ tại [docs/HARDWARE_PINOUT.md](docs/HARDWARE_PINOUT.md).
 
-- Tạo màn hình khởi động có nhận diện **NAOYA AI**.
-- Tài liệu hóa pinout để việc lắp ráp, kiểm tra và bảo trì nhất quán.
-- Tổ chức các giao tiếp màn hình, thẻ nhớ, âm thanh và module mở rộng.
-- Ghi nhận trạng thái kiểm thử thay vì mặc định mọi chức năng trong menu đều đã hoạt động.
+### 4.1. Nút bấm – Active-LOW
 
-## Phần cứng và pinout
+Khi nhấn, chân tín hiệu được kéo xuống GND. Cấu hình đầu vào cần pull-up phù hợp.
 
-### 1. Nút bấm
-
-Tất cả nút bấm dùng kiểu **Active-LOW**: khi nhấn, chân GPIO được kéo xuống **GND**. Khi nhả, đầu vào cần được giữ ở mức logic HIGH bằng cấu hình pull-up phù hợp.
-
-| Nút | GPIO | Chức năng / lưu ý |
+| Nút | GPIO | Vai trò / lưu ý |
 |---|---:|---|
 | UP | `GPIO48` | Di chuyển lên |
 | DOWN | `GPIO21` | Di chuyển xuống |
-| LEFT | `GPIO47` | Di chuyển sang trái |
-| RIGHT | `GPIO14` | Di chuyển sang phải |
-| A | `GPIO0` | OK / Chọn. **Không giữ khi cắm nguồn hoặc reset.** |
-| B | `GPIO9` | Back / Thoát. Theo cấu hình dự án, giữ khi bật nguồn để vào Recovery Launcher. |
+| LEFT | `GPIO47` | Di chuyển trái |
+| RIGHT | `GPIO14` | Di chuyển phải |
+| A | `GPIO0` | OK / chọn; không giữ khi cấp nguồn hoặc reset |
+| B | `GPIO9` | Back / thoát; giữ khi bật nguồn để vào Recovery Launcher theo cấu hình dự án |
 
-### 2. Màn hình ST7789
+### 4.2. Màn hình ST7789
 
-| Tín hiệu màn hình | GPIO |
+| Tín hiệu | GPIO |
 |---|---:|
-| LCD MOSI (SDA) | `GPIO42` |
-| LCD SCLK (SCL) | `GPIO41` |
-| LCD CS | `GPIO2` |
-| LCD DC | `GPIO43` |
-| LCD RST | `GPIO44` |
-| LCD BL (đèn nền) | `GPIO1` |
+| MOSI / SDA | `GPIO42` |
+| SCLK / SCL | `GPIO41` |
+| CS | `GPIO2` |
+| DC | `GPIO43` |
+| RST | `GPIO44` |
+| BL | `GPIO1` |
 
-### 3. MicroSD và bus SPI dùng chung (HSPI)
+### 4.3. MicroSD và bus SPI dùng chung (HSPI)
 
-MicroSD, CC1101 và NRF24 dùng chung các đường bus dữ liệu SPI; mỗi thiết bị có chân CS riêng theo pinout dưới đây.
-
-| Đường bus chung | GPIO |
+| Bus chung | GPIO |
 |---|---:|
-| SPI MOSI (SD / CC1101 / NRF24) | `GPIO17` |
-| SPI MISO (SD / CC1101 / NRF24) | `GPIO40` |
-| SPI SCK (SD / CC1101 / NRF24) | `GPIO38` |
+| MOSI | `GPIO17` |
+| MISO | `GPIO40` |
+| SCK | `GPIO38` |
 
-| Thiết bị | Tín hiệu | GPIO |
+| Thiết bị | Tín hiệu riêng | GPIO |
 |---|---|---:|
 | MicroSD | CS | `GPIO39` |
 | CC1101 | CS | `GPIO10` |
@@ -117,11 +157,9 @@ MicroSD, CC1101 và NRF24 dùng chung các đường bus dữ liệu SPI; mỗi 
 | NRF24 | CS | `GPIO12` |
 | NRF24 | CE | `GPIO13` |
 
-> Các thiết bị trên dùng chung MOSI/MISO/SCK nhưng không dùng chung CS. Khi tích hợp firmware, cần bảo đảm chỉ chọn thiết bị cần giao tiếp và các CS còn lại ở trạng thái không được chọn. Kiểm tra mức logic và sơ đồ module thực tế trước khi cấp nguồn.
+### 4.4. Âm thanh I2S
 
-### 4. Âm thanh I2S
-
-| Khối âm thanh | Tín hiệu | GPIO |
+| Khối | Tín hiệu | GPIO |
 |---|---|---:|
 | Loa | BCK | `GPIO15` |
 | Loa | WS / WCLK | `GPIO16` |
@@ -130,111 +168,180 @@ MicroSD, CC1101 và NRF24 dùng chung các đường bus dữ liệu SPI; mỗi 
 | Micro | WS | `GPIO4` |
 | Micro | DATA | `GPIO6` |
 
-### 5. Pin, sạc, LED, USB và UART
+### 4.5. Pin, sạc, LED, USB và UART
 
 | Chức năng | GPIO | Ghi chú |
 |---|---:|---|
-| Đo pin (ADC) | `GPIO8` | Đọc tín hiệu đo pin theo mạch chia áp của board |
+| Đo pin (ADC) | `GPIO8` | Hệ số chia áp phụ thuộc mạch thực tế |
 | Báo sạc | `GPIO18` | Active-LOW |
-| LED trạng thái | `GPIO3` | LED báo trạng thái |
+| LED trạng thái | `GPIO3` | Tín hiệu trạng thái |
 | USB D− | `GPIO19` | Đường dữ liệu USB |
 | USB D+ | `GPIO20` | Đường dữ liệu USB |
-| UART TX ngoài | `GPIO45` | TX từ thiết bị |
-| UART RX ngoài | `GPIO46` | RX vào thiết bị |
+| UART TX ngoài | `GPIO45` | TX |
+| UART RX ngoài | `GPIO46` | RX |
 
-## Sơ đồ khối kết nối
+### 4.6. Sơ đồ khối kết nối
 
 ```mermaid
 flowchart TB
-    MCU[ESP32 / cấu hình GPIO của dự án]
-    BTN[Nút bấm Active-LOW\nGPIO48, 21, 47, 14, 0, 9]
-    LCD[Màn hình ST7789\nMOSI 42 · SCLK 41 · CS 2\nDC 43 · RST 44 · BL 1]
-    SPI[Bus HSPI dùng chung\nMOSI 17 · MISO 40 · SCK 38]
-    SD[MicroSD\nCS 39]
-    CC[CC1101\nCS 10 · GDO0 11]
-    NRF[NRF24\nCS 12 · CE 13]
-    I2S[Âm thanh I2S\nLoa: 15/16/7 · Mic: 5/4/6]
-    SYS[Pin / Sạc / LED / USB / UART\n8 · 18 · 3 · 19/20 · 45/46]
+    MCU[ESP32-S3 theo cấu hình dự án]
+    BTN[Nút Active-LOW\nGPIO48 / 21 / 47 / 14 / 0 / 9]
+    LCD[ST7789\nMOSI 42 · SCLK 41 · CS 2\nDC 43 · RST 44 · BL 1]
+    BUS[HSPI dùng chung\nMOSI 17 · MISO 40 · SCK 38]
+    SD[MicroSD · CS 39]
+    CC[CC1101 · CS 10 · GDO0 11]
+    NRF[NRF24 · CS 12 · CE 13]
+    AUDIO[I2S loa 15/16/7\nI2S micro 5/4/6]
+    SYS[Pin ADC 8 · Sạc 18 · LED 3\nUSB 19/20 · UART 45/46]
     MCU --> BTN
     MCU --> LCD
-    MCU --> SPI
-    SPI --> SD
-    SPI --> CC
-    SPI --> NRF
-    MCU --> I2S
+    MCU --> BUS
+    BUS --> SD
+    BUS --> CC
+    BUS --> NRF
+    MCU --> AUDIO
     MCU --> SYS
 ```
 
-## Lưu ý phần cứng
+## 5. Chuẩn bị trước khi cài đặt
 
-1. **GND chung:** các module ngoại vi cần tham chiếu chung GND với bo mạch, trừ khi thiết kế có cách ly riêng.
-2. **Mức logic:** xác nhận module tương thích mức logic của bo mạch trước khi kết nối; không mặc định mọi module đều chịu được 5 V ở chân tín hiệu.
-3. **Nút A / GPIO0:** không nhấn giữ khi cấp nguồn hoặc reset theo quy tắc khởi động của dự án.
-4. **Nút B / GPIO9:** thao tác Recovery Launcher theo mô tả cấu hình; chỉ thực hiện khi cần khôi phục.
-5. **Bus SPI:** SD, CC1101 và NRF24 có đường bus chung, mỗi module dùng CS riêng. Kiểm tra xung đột CS và tốc độ SPI trong cấu hình firmware.
-6. **USB D− / D+:** giữ nguyên đường USB theo thiết kế của board; tránh đấu tải ngoại vi tùy tiện vào hai đường này.
-7. **Pin ADC:** hệ số chia áp và giới hạn điện áp ADC phụ thuộc mạch thực tế; cần xác minh trước khi đọc pin.
+Trước khi nạp firmware, xác nhận các mục sau:
 
-## Build và nạp firmware
+- [ ] Đúng model PCB và đúng biến thể ESP32-S3.
+- [ ] Đối chiếu pinout với PCB thật và sơ đồ phần cứng.
+- [ ] Xác định dung lượng Flash / PSRAM.
+- [ ] Xác nhận loại màn hình ST7789, kích thước, độ phân giải và hướng hiển thị.
+- [ ] Kiểm tra nguồn cấp và mức logic tương thích của MicroSD, CC1101, NRF24, I2S.
+- [ ] Sao lưu firmware gốc và dữ liệu cần giữ.
+- [ ] Có đúng file firmware dành riêng cho board này.
+- [ ] Có partition table, địa chỉ nạp và checksum do bản build phát hành cung cấp.
 
-README hiện chưa có mã nguồn BRUCE MOD, file firmware `.bin`, cấu hình partition hoặc tên board chính xác. Vì vậy chưa đưa lệnh build/nạp cụ thể để tránh nạp sai firmware hoặc sai địa chỉ Flash.
+Không cắm đồng thời nhiều module chưa rõ mức điện áp. Với bus SPI dùng chung, xác nhận các đường CS riêng hoạt động đúng trước khi kiểm tra từng thiết bị.
 
-Trước khi phát hành bản build, cần bổ sung:
+## 6. Quy trình cài đặt và nạp firmware
 
-- Tên/model bo mạch và biến thể ESP32 chính xác.
-- Phiên bản Bruce nền và commit/tag được tùy biến.
-- Framework / toolchain và phiên bản đã dùng để build.
-- Cấu hình màn hình ST7789, nút bấm và các ngoại vi.
-- Sơ đồ partition và địa chỉ nạp đã kiểm thử.
-- File firmware, checksum SHA-256 và hướng dẫn khôi phục.
+### 6.1. Tình trạng gói cài đặt hiện tại
 
-## Kiểm thử
+Hiện chưa có file `.bin` được xác nhận dành riêng cho model PCB này và chưa có sơ đồ partition. Vì vậy, tài liệu **không đưa ra lệnh `esptool`, offset Flash hoặc thao tác ESP Web Flasher cụ thể**.
 
-| Hạng mục | Dữ liệu hiện có | Trạng thái |
+### 6.2. Quy trình phát hành cần hoàn thiện
+
+1. Xác nhận model board, Flash / PSRAM và sơ đồ partition.
+2. Build firmware trên đúng cấu hình board.
+3. Kiểm thử khởi động, màn hình, nút bấm và các ngoại vi.
+4. Tạo gói phát hành, ghi rõ phiên bản và ngày build.
+5. Tạo `SHA256SUMS.txt` cho binary.
+6. Viết lệnh nạp đúng offset, baud và chế độ flash đã được thử nghiệm.
+7. Kèm hướng dẫn backup và khôi phục firmware gốc.
+
+> Không dùng file Launcher, Retro-Go hoặc Bruce build cho TanDev N16R8 trong tài liệu tham khảo để nạp vào board ST7789 này. Hai cấu hình phần cứng và quy trình cài đặt chưa được xác nhận là tương thích.
+
+Xem [docs/INSTALL.md](docs/INSTALL.md) để biết checklist cài đặt và thông tin còn thiếu.
+
+## 7. Điều hướng và thao tác nút
+
+| Nút | Thao tác theo pinout |
+|---|---|
+| UP / DOWN | Di chuyển lên / xuống |
+| LEFT / RIGHT | Di chuyển trái / phải |
+| A | OK / chọn |
+| B | Back / thoát |
+| Giữ B lúc bật nguồn | Vào Recovery Launcher theo mô tả cấu hình |
+
+**Lưu ý khởi động:** Không giữ nút A (`GPIO0`) khi cấp nguồn hoặc reset. Chức năng giữ nút B khi bật nguồn cần được kiểm thử trên firmware và PCB thực tế trước khi phát hành hướng dẫn cho người dùng cuối.
+
+## 8. Bảo toàn dữ liệu và khôi phục
+
+Chưa có partition table hoặc mô tả vị trí lưu cấu hình, vì vậy chưa thể khẳng định firmware lưu dữ liệu ở NVS, LittleFS, SPIFFS hay thẻ microSD theo cấu trúc cụ thể nào.
+
+Trước khi cập nhật:
+
+- Sao lưu thẻ microSD nếu thiết bị có sử dụng dữ liệu trên thẻ.
+- Sao lưu firmware gốc và các cấu hình có thể xuất được.
+- Không xóa hoặc format phân vùng khi chưa biết chức năng của phân vùng đó.
+- Ghi lại phiên bản firmware trước và sau khi cập nhật.
+- Chỉ khôi phục bằng firmware đúng model và đúng sơ đồ partition.
+
+## 9. Build từ mã nguồn
+
+Repository hiện chưa có mã nguồn BRUCE MOD hoàn chỉnh, file cấu hình build, framework version hoặc commit nền đã xác nhận. Vì vậy chưa công bố lệnh build.
+
+Cần bổ sung trước khi tài liệu hóa quy trình build:
+
+1. Repository Bruce nền và tag / commit được dùng.
+2. Các thay đổi tùy biến của NAOYA AI.
+3. Model board và cấu hình build tương ứng.
+4. Framework, toolchain và phiên bản thư viện.
+5. Cấu hình màn hình ST7789, nút bấm, HSPI và I2S.
+6. Partition table và các tuỳ chọn flash.
+7. Lệnh build đã chạy thành công và vị trí binary đầu ra.
+
+Khi công bố source, đặt mã nguồn trong `source/` và ghi lại patch hoặc commit để người khác có thể tái tạo bản build.
+
+## 10. Kiểm thử và xử lý lỗi
+
+| Hạng mục | Bằng chứng hiện có | Trạng thái |
 |---|---|---|
-| Màn hình khởi động NAOYA AI | Có ảnh thực tế | Đã ghi nhận qua ảnh |
-| Firmware Bruce 1.7.0 | Dòng phiên bản xuất hiện trong ảnh | Đã ghi nhận qua ảnh |
-| Menu BỘ CÔNG CỤ BLE | Có ảnh menu | Đã ghi nhận qua ảnh |
-| Nút UP/DOWN/LEFT/RIGHT/A/B | Có pinout do dự án cung cấp | Cần kiểm tra từng nút |
-| Màn hình ST7789 | Có pinout do dự án cung cấp | Cần kiểm tra hiển thị / cảm ứng nếu có |
-| MicroSD / HSPI | Có pinout do dự án cung cấp | Cần kiểm tra đọc/ghi và xung đột bus |
-| CC1101 / NRF24 | Có pinout do dự án cung cấp | Cần xác minh module và driver |
-| Loa / Micro I2S | Có pinout do dự án cung cấp | Cần kiểm tra thu/phát âm thanh |
-| Đo pin / báo sạc / LED / USB / UART | Có pinout do dự án cung cấp | Cần kiểm tra từng tín hiệu |
+| Màn hình khởi động NAOYA AI | Ảnh thiết bị | Đã ghi nhận qua ảnh |
+| Bruce 1.7.0 hiển thị | Ảnh thiết bị | Đã ghi nhận qua ảnh |
+| Menu BỘ CÔNG CỤ BLE | Ảnh thiết bị | Đã ghi nhận qua ảnh |
+| Sáu nút bấm | Pinout do người phát triển cung cấp | Cần kiểm tra |
+| ST7789 | Pinout do người phát triển cung cấp | Cần kiểm tra |
+| MicroSD / HSPI | Pinout do người phát triển cung cấp | Cần kiểm tra đọc/ghi và CS |
+| CC1101 / NRF24 | Pinout do người phát triển cung cấp | Cần kiểm tra nhận diện module |
+| Loa / micro I2S | Pinout do người phát triển cung cấp | Cần kiểm tra thu/phát |
+| ADC pin / báo sạc / LED / UART | Pinout do người phát triển cung cấp | Cần kiểm tra từng tín hiệu |
+| Các công cụ BLE | Chưa có log hoặc video kiểm thử | Chưa xác minh |
+| Build và nạp firmware | Chưa có quy trình được xác nhận | Chưa tài liệu hóa |
 
-## An toàn và sử dụng có trách nhiệm
+### Checklist trước mỗi bản phát hành
 
-Bruce là firmware có các công cụ kiểm thử bảo mật và giao tiếp không dây. Chỉ sử dụng thiết bị trong môi trường thử nghiệm hợp pháp, với phần cứng và hệ thống do mình sở hữu hoặc được cho phép kiểm tra. Không dùng firmware để gây nhiễu, làm gián đoạn, truy cập trái phép hoặc thu thập dữ liệu riêng tư của người khác.
+- [ ] Kiểm tra nguồn và dòng tiêu thụ khi khởi động.
+- [ ] Kiểm tra từng nút và tổ hợp khởi động.
+- [ ] Kiểm tra ST7789: màu, hướng, vùng hiển thị và đèn nền.
+- [ ] Kiểm tra thẻ SD trước, sau đó kiểm tra CC1101 và NRF24 riêng biệt.
+- [ ] Kiểm tra loa và micro I2S.
+- [ ] Kiểm tra ADC, báo sạc, LED và UART.
+- [ ] Kiểm tra các chức năng BLE trên thiết bị thử nghiệm được cho phép.
+- [ ] Ghi lại phiên bản, model board, kết quả và checksum.
 
-Khi chia sẻ ảnh, log hoặc bản build, hãy xóa thông tin cá nhân, mã định danh thiết bị và thông tin mạng riêng tư không cần thiết.
+## 11. An toàn phần cứng và quyền riêng tư
 
-## Giấy phép và ghi công
+- Chỉ kiểm tra thiết bị của mình hoặc thiết bị đã được chủ sở hữu cho phép.
+- Không sử dụng công cụ để gây gián đoạn, giả mạo hoặc truy cập trái phép thiết bị hay mạng của người khác.
+- Không chia sẻ dữ liệu nhận dạng cá nhân trong log kiểm thử.
+- Xác nhận điện áp cấp và logic của module trước khi đấu nối.
+- Không dùng USB D− / D+ làm GPIO thông thường.
+- Với bus SPI dùng chung, chỉ chọn một thiết bị tại một thời điểm; giữ các CS còn lại ở trạng thái không được chọn.
+- Đo pin ADC phải theo đúng mạch chia áp thực tế; không đưa điện áp pin trực tiếp vào GPIO nếu mạch chưa được thiết kế cho việc đó.
 
-BRUCE MOD là bản tùy biến độc lập, không phải bản phát hành chính thức của Bruce. Dự án gốc Bruce công bố mã nguồn firmware theo **GNU Affero General Public License v3.0 (AGPL-3.0)**. Nếu bản MOD có phân phối mã nguồn hoặc binary có thành phần bắt nguồn từ Bruce, cần giữ thông báo bản quyền và tuân thủ đầy đủ các nghĩa vụ của giấy phép áp dụng; đồng thời kiểm tra giấy phép của thư viện/thành phần bên thứ ba.
+## 12. Giấy phép và ghi công
+
+BRUCE MOD – NAOYA AI là dự án tùy biến độc lập, không phải bản phát hành chính thức hoặc sản phẩm được BruceDevices bảo trợ. Trước khi phân phối source hoặc binary có thành phần Bruce, cần kiểm tra giấy phép và tuân thủ đầy đủ nghĩa vụ áp dụng cho phiên bản mã nguồn thực tế được sử dụng.
 
 - Dự án gốc: [BruceDevices/firmware](https://github.com/BruceDevices/firmware)
-- Giấy phép: [AGPL-3.0](https://github.com/BruceDevices/firmware/blob/main/LICENSE)
-- Wiki / tài liệu Bruce: [Bruce Wiki](https://github.com/BruceDevices/firmware/wiki)
+- Giấy phép dự án gốc: [AGPL-3.0](https://github.com/BruceDevices/firmware/blob/main/LICENSE)
 
-**BRUCE** là tên dự án gốc. **NAOYA AI** là nhãn tùy biến được hiển thị trong ảnh thiết bị; không hàm ý được BruceDevices chứng nhận hoặc bảo trợ.
+Tên **BRUCE** và các thành phần của dự án gốc thuộc về chủ sở hữu tương ứng. **NAOYA AI** là nhãn tùy biến do người phát triển sử dụng.
 
-## Lộ trình phát triển
+## 13. Lộ trình phát triển
 
-- [x] Ghi nhận ảnh màn hình khởi động NAOYA AI.
-- [x] Ghi nhận ảnh menu BỘ CÔNG CỤ BLE.
+- [x] Ghi nhận ảnh màn hình khởi động.
+- [x] Ghi nhận ảnh menu BLE.
 - [x] Tài liệu hóa pinout nút bấm, ST7789, HSPI, I2S, pin, USB và UART.
-- [ ] Xác nhận tên/model bo mạch và thông số Flash / PSRAM.
+- [x] Tạo cấu trúc tài liệu bàn giao.
+- [ ] Xác nhận model PCB và dung lượng Flash / PSRAM.
 - [ ] Đối chiếu pinout với sơ đồ mạch và kiểm tra thông mạch.
-- [ ] Kiểm thử từng nút và chức năng Recovery Launcher.
-- [ ] Kiểm thử màn hình, thẻ SD và từng ngoại vi trên bus SPI.
-- [ ] Kiểm thử âm thanh I2S, ADC pin, LED và UART.
-- [ ] Bổ sung quy trình build, nạp và checksum cho bản phát hành.
+- [ ] Hoàn thiện quy trình cài đặt, backup và recovery.
+- [ ] Bổ sung source, cấu hình build và lệnh build có thể tái lập.
+- [ ] Phát hành binary đúng model kèm SHA-256.
+- [ ] Hoàn thiện log kiểm thử cho từng ngoại vi và công cụ BLE.
 
 ---
 
 <div align="center">
 
 **BRUCE MOD · NAOYA AI**  
-*Custom ESP32 interface · Hardware documentation · Responsible diagnostics*
+*ESP32 · Custom UI · BLE diagnostics · Hardware handover*
 
 </div>
